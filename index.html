@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>UGEC Access Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1220;--p:#111b30;--ink:#e8eefb;--mut:#8b9ab8;--line:#1f2d49;--acc:#0ea5e9}
+*{box-sizing:border-box;margin:0;min-width:0}body{font-family:Cairo,sans-serif;background:var(--bg);color:var(--ink);padding:22px;max-width:1200px;margin:auto}
+.hidden{display:none!important}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+h1{font-size:22px;font-weight:800}h2{font-size:15px;margin-bottom:10px}.sub{color:var(--mut);font-size:13px}
+.tag{background:#3a2c0b;color:#fbbf24;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.btn{border:1px solid var(--line);background:var(--p);color:var(--ink);padding:8px 14px;border-radius:10px;font:600 13px Cairo;cursor:pointer}.btn.p,.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;gap:14px;margin:16px 0}.g5{grid-template-columns:repeat(5,1fr)}.g2{grid-template-columns:1.6fr 1fr}
+.card{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:16px}.n{font-size:28px;font-weight:800}.l{color:var(--mut);font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-bottom:22px}.bars div{flex:1;background:linear-gradient(var(--acc),#0369a1);border-radius:6px 6px 0 0;position:relative;min-height:2px}.bars span{position:absolute;bottom:-20px;inset-inline:0;text-align:center;font-size:10px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mut);text-align:right;font-weight:600;padding:8px;border-bottom:1px solid var(--line)}td{padding:10px 8px;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13px;gap:8px}.row:first-of-type{border:0}
+.live,.ok{color:#4ade80}.wa{color:#fbbf24}.bd{color:#f87171}.chip{background:#0c3550;color:#7dd3fc;padding:2px 9px;border-radius:99px;font-size:12px}
+input,select{background:var(--p);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:13px Cairo}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.view{display:none}.view.on{display:block}
+.big{border-radius:16px;padding:20px;border:1px solid #14532d;background:linear-gradient(135deg,#0d2a1a,#111b30)}.big.w{border-color:#78350f;background:linear-gradient(135deg,#3a2c0b,#111b30)}.big.b{border-color:#7f1d1d;background:linear-gradient(135deg,#3d1717,#111b30)}
+.meter{height:12px;border-radius:9px;background:#1f2d49;overflow:hidden;margin:10px 0}.meter i{display:block;height:100%}
+#panel{position:fixed;inset:0;background:rgba(2,6,16,.7);display:none;z-index:9}#panel.on{display:block}#panel .in{position:absolute;inset-block:0;left:0;width:min(520px,100%);background:var(--p);padding:18px;overflow:auto}
+.tl{position:relative;padding-right:22px;margin-top:10px}.tl:before{content:"";position:absolute;right:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ev{position:relative;padding:8px 0}.ev:before{content:"";position:absolute;right:-22px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--acc);border:2px solid var(--p)}.ev.s:before{background:#4ade80}.ev b{font-size:13px}.ev small{display:block;color:var(--mut);font-size:12px}
+.kind{font-size:11px;padding:1px 8px;border-radius:99px;background:#1f2d49;color:#9fb0d0;margin-inline-start:6px}
+.login{max-width:380px;margin:12vh auto}.login input{width:100%;margin-bottom:10px}
+tr.dv{cursor:pointer}tr.dv:hover td{background:#0f2744}.ltr{direction:ltr;text-align:right}
+@media(max-width:800px){.g5{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}body{padding:14px}}
+@media print{body{background:#fff;color:#000}.card,.big{background:#fff;border-color:#ccc}.btn,.tabs,#panel{display:none!important}.l,.sub,th{color:#444}}
+</style></head><body>
+<div id="login" class="login hidden card"><h1>UGEC Access Monitor</h1><p class="sub" style="margin:6px 0 14px">دخول المشرف فقط</p>
+<form id="lf"><input id="le" type="email" placeholder="إيميل المشرف" dir="ltr" required><input id="lp" type="password" placeholder="كلمة المرور" dir="ltr" required><p id="lerr" class="bd sub"></p><button class="btn p" style="width:100%">دخول</button></form></div>
+<div id="app" class="hidden">
+<div class="top"><div><h1>UGEC Access Monitor</h1><div class="sub">لوحة منفصلة عن المنصة • للمشرف فقط</div></div><div><span class="tag">مشرف</span> <button class="btn" id="csv">Excel (CSV)</button> <button class="btn p" id="pdf">PDF</button> <button class="btn" id="lo">خروج</button></div></div>
+<div class="tabs"><button class="btn on" id="tb-m">الدخول والأجهزة</button><button class="btn" id="tb-s">حالة المشروع <span id="dotb">●</span></button>
+<select id="range"><option value="7">آخر 7 أيام</option><option value="30" selected>آخر 30 يوم</option><option value="365">آخر سنة</option></select>
+<label class="sub"><input type="checkbox" id="mine"> أظهر أجهزتي (المشرف)</label></div>
+<div class="view on" id="v-main"><div class="grid g5" id="stats"></div>
+<div class="grid g2"><div class="card"><h2>عمليات الدخول يومياً</h2><div class="bars" id="bars"></div></div><div class="card"><h2>حسب الجامعة</h2><div id="byteam"></div></div></div>
+<div class="card"><h2>الأجهزة</h2><div style="overflow-x:auto"><table style="min-width:700px"><thead><tr><th>الجهاز</th><th>النوع / المتصفح / النظام</th><th>الجامعة</th><th>IP</th><th>المدينة (تقريبية)</th><th>أول ظهور</th><th>آخر نشاط</th><th>جلسات</th></tr></thead><tbody id="devs"></tbody></table></div>
+<p class="sub" style="margin-top:10px">اضغط على أي جهاز لفتح سجل نشاطه. "الجهاز" معرّف عشوائي في المتصفح: متصفح جديد أو مسح بيانات = جهاز جديد. المدينة من الـ IP تقريبية. مفيش أسماء أشخاص.</p></div>
+<div class="card" style="margin-top:14px"><h2>سجل النشاط العام</h2><div class="tabs"><select id="fk"><option value="">كل الأحداث</option><option value="login">تسجيل دخول</option><option value="page">فتح صفحة</option><option value="file_open">فتح ملف</option><option value="submit">رفع تسليم</option><option value="episode_play">تشغيل حلقة/فيديو</option><option value="link_click">رابط خارجي</option><option value="task_tick">تعليم تاسك</option></select><select id="fu"><option value="">كل الجامعات</option></select><input id="fs" placeholder="بحث بالجهاز أو التفاصيل…"></div>
+<div style="overflow-x:auto"><table style="min-width:600px"><thead><tr><th>الوقت</th><th>الجهاز</th><th>الجامعة</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody id="feed"></tbody></table></div><p class="sub" id="fmore"></p></div></div>
+<div class="view" id="v-status"><div class="big" id="bigbox"><div class="top"><div><div class="l">حالة مشروع Supabase المجاني</div><div class="n" id="stt">…</div></div><span class="tag" id="stag"></span></div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr);margin:14px 0 0"><div class="card"><div class="n" id="d1">0</div><div class="l">أيام من آخر نشاط على قاعدة البيانات</div></div><div class="card"><div class="n" id="d2">7</div><div class="l">أيام باقية قبل خطر الإيقاف (حد 7 أيام قلة نشاط)</div></div><div class="card"><div class="n" style="font-size:18px" id="d3">—</div><div class="l">آخر نبضة (keep-alive)</div></div></div>
+<div class="meter"><i id="mt" style="width:0%"></i></div><div class="l">الشريط بيمتلي كل ما قرّبنا من 7 أيام من غير نشاط.</div></div>
+<div class="card" style="margin-top:14px"><h2>طبقات الحماية</h2><div class="row"><span>1. نبضة يومية من GitHub Actions</span><b id="l1">…</b></div><div class="row"><span>2. نشاط الطلبة الطبيعي على المنصة</span><b id="l2">…</b></div><div class="row"><span>3. إيميل تحذير Supabase قبل الإيقاف بأسبوع (على إيميل حسابك في Supabase)</span><b>تلقائي</b></div><div class="row"><span>4. ترقية Pro (25$ شهرياً) = مفيش إيقاف</span><b>اختياري</b></div>
+<p class="sub" style="margin-top:10px">لو المشروع اتوقف، الصفحة دي مش هتفتح. ادخل على supabase.com واضغط Resume project (البيانات محفوظة سنة). لو النبضة فشلت يجيلك إيميل من GitHub.</p></div></div>
+</div>
+<div id="panel"><div class="in"><div class="top"><div><h1 id="pt"></h1><div class="sub" id="ps"></div></div><button class="btn" id="pc">إغلاق ✕</button></div><div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin:12px 0" id="pst"></div><h2>الخط الزمني</h2><div class="tl" id="tl"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script>
+(function(){'use strict';
+const C=window.GP_CONFIG||{};const $=id=>document.getElementById(id);
+if(!C.url||/PASTE_/.test(C.url+C.key)){document.body.innerHTML='<p style="padding:30px">افتح config.js وحط رابط المشروع والمفتاح العام.</p>';return}
+const sb=window.__sb||supabase.createClient(C.url,C.key,{auth:{persistSession:true}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EVN={login:'تسجيل دخول',session_resume:'رجوع للمنصة',logout:'خروج',page:'فتح صفحة',file_open:'فتح ملف',submit:'رفع تسليم',episode_play:'تشغيل فيديو',link_click:'رابط خارجي',task_tick:'تعليم تاسك'};
+const PG={dash:'الرئيسية',road:'خريطة الطريق',tasks:'التاسكات',review:'المراجعة',inputs:'المدخلات',teams:'الفرق',learn:'التعلّم'};
+let LOG=[],HB=null;
+const fmt=d=>new Date(d).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const ago=ms=>{const m=Math.floor(ms/60000);return m<2?'دلوقتي':m<60?m+' د':m<1440?Math.floor(m/60)+' س':Math.floor(m/1440)+' يوم'};
+async function load(){
+ const days=+$('range').value;const since=new Date(Date.now()-days*864e5).toISOString();
+ let q=sb.from('access_log').select('*').gte('ts',since).order('ts',{ascending:false}).limit(10000);
+ const r=await q;if(r.error)throw r.error;LOG=r.data||[];
+ const h=await sb.from('heartbeat').select('*').maybeSingle();HB=h.data||null;
+}
+const vis=()=>LOG.filter(x=>$('mine').checked||!x.is_mentor);
+function devices(rows){const m=new Map();
+ for(const x of rows){const k=x.device_id||'?';let d=m.get(k);if(!d){d={id:k,last:x,first:x,sess:new Set(),n:0,evs:[],ips:new Set()};m.set(k,d)}d.n++;d.evs.push(x);if(x.session_id)d.sess.add(x.session_id);if(x.ip)d.ips.add(x.ip);if(x.ts<d.first.ts)d.first=x;if(x.ts>d.last.ts)d.last=x}
+ return [...m.values()].sort((a,b)=>b.last.ts.localeCompare(a.last.ts))}
+function render(){
+ const rows=vis(),devs=devices(rows),now=Date.now();
+ const logins=rows.filter(x=>x.event==='login').length,cities=new Set(rows.map(x=>x.city).filter(Boolean)),teams=new Set(rows.map(x=>x.team_name).filter(Boolean));
+ const active=devs.filter(d=>now-new Date(d.last.ts)<9e5).length;
+ $('stats').innerHTML=[[devs.length,'أجهزة مختلفة'],[logins,'عمليات دخول'],[active,'نشطين آخر 15 دقيقة','live'],[cities.size,'مدن'],[teams.size,'جامعات']].map(s=>`<div class="card"><div class="n ${s[2]||''}">${s[0]}</div><div class="l">${s[1]}</div></div>`).join('');
+ const days=[];for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5);days.push([d.toDateString(),d.toLocaleDateString('ar-EG',{weekday:'narrow'}),0])}
+ rows.filter(x=>x.event==='login').forEach(x=>{const k=new Date(x.ts).toDateString();const o=days.find(d=>d[0]===k);if(o)o[2]++});
+ const mx=Math.max(1,...days.map(d=>d[2]));$('bars').innerHTML=days.map(d=>`<div style="height:${Math.max(2,100*d[2]/mx)}%" title="${d[2]}"><span>${d[1]}</span></div>`).join('');
+ const bt={};devs.forEach(d=>{const t=d.last.team_name||'—';(bt[t]=bt[t]||{n:0,l:0}).n++;});rows.filter(x=>x.event==='login').forEach(x=>{const t=x.team_name||'—';(bt[t]=bt[t]||{n:0,l:0}).l++});
+ $('byteam').innerHTML=Object.keys(bt).length?Object.entries(bt).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${v.l} دخول • ${v.n} جهاز</b></div>`).join(''):'<div class="sub">لسه مفيش بيانات.</div>';
+ $('devs').innerHTML=devs.length?devs.map(d=>{const l=d.last;return `<tr class="dv" data-d="${esc(d.id)}"><td>${esc(d.id)} ${now-new Date(l.ts)<9e5?'<span class="chip live">متصل</span>':''}</td><td>${esc(({mobile:'موبايل',desktop:'كمبيوتر',tablet:'تابلت'})[l.device_type]||'')} • ${esc(l.browser||'')} • ${esc(l.os||'')}</td><td>${esc(l.team_name||'—')}</td><td class="ltr">${esc(l.ip||'')}</td><td>${esc(l.city||'—')} ${esc(l.country||'')}</td><td>${fmt(d.first.ts)}</td><td>${ago(now-new Date(l.ts))}</td><td>${d.sess.size}</td></tr>`}).join(''):'<tr><td colspan="8" class="sub">لسه مفيش نشاط مسجّل. أول دخول هيظهر هنا.</td></tr>';
+ const sel=$('fu'),cur=sel.value;sel.innerHTML='<option value="">كل الجامعات</option>'+[...teams].map(t=>`<option ${t===cur?'selected':''}>${esc(t)}</option>`).join('');
+ feed();updStatus();
+}
+function feed(){const k=$('fk').value,u=$('fu').value,s=$('fs').value.toLowerCase();
+ const l=vis().filter(x=>(!k||x.event===k)&&(!u||x.team_name===u)&&(!s||((x.device_id||'')+' '+(x.detail||'')+' '+(x.page||'')).toLowerCase().includes(s)));
+ $('feed').innerHTML=l.slice(0,200).map(x=>`<tr><td>${fmt(x.ts)}</td><td>${esc(x.device_id)}</td><td>${esc(x.team_name||'—')}</td><td>${esc(EVN[x.event]||x.event)}</td><td>${esc(x.page&&x.event==='page'?PG[x.page]||x.page:x.detail||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">لا يوجد.</td></tr>';
+ $('fmore').textContent=l.length>200?`معروض آخر 200 من ${l.length}. استخدم التصدير للكل.`:'';}
+function updStatus(){
+ const all=LOG.filter(x=>!x.is_mentor);const lastLog=all.length?new Date(all[0].ts).getTime():0;const hb=HB?new Date(HB.last_ping).getTime():0;
+ const last=Math.max(lastLog,hb);const d=last?Math.floor((Date.now()-last)/864e5):99;
+ const k=d>=6?'bd':d>=4?'wa':'ok';
+ $('bigbox').className='big '+(d>=6?'b':d>=4?'w':'');$('stt').className='n '+k;$('stt').textContent=d>=8?'احتمال متوقف ⛔':d>=6?'خطر: قرب الإيقاف':d>=4?'تحذير: نشاط قليل':'نشط ✓';
+ $('stag').textContent=d>=6?'عاجل':d>=4?'انتبه':'آمن';$('d1').textContent=d;$('d2').textContent=Math.max(0,7-d);
+ $('mt').style.width=Math.min(100,d/7*100)+'%';$('mt').style.background=d>=6?'#f87171':d>=4?'#fbbf24':'#4ade80';$('dotb').className=k;
+ $('d3').textContent=hb?fmt(HB.last_ping)+' ('+(HB.source||'')+')':'لسه ما حصلتش';
+ const hd=hb?(Date.now()-hb)/864e5:99;$('l1').textContent=hd<2?'شغالة ✓':hb?'متأخرة ⚠ راجع GitHub Actions':'لسه ما اشتغلتش';$('l1').className=hd<2?'ok':'wa';
+ const ld=lastLog?(Date.now()-lastLog)/864e5:99;$('l2').textContent=ld<3?'شغال ✓':'قليل';$('l2').className=ld<3?'ok':'wa';
+}
+function openDev(id){const d=devices(vis()).find(x=>x.id===id);if(!d)return;const l=d.last;
+ $('pt').textContent=d.id;$('ps').textContent=[l.device_type,l.browser,l.os,l.team_name].filter(Boolean).join(' • ');
+ const bs={};d.evs.forEach(x=>{const s=bs[x.session_id]=bs[x.session_id]||[1e18,0];const t=new Date(x.ts).getTime();s[0]=Math.min(s[0],t);s[1]=Math.max(s[1],t)});
+ const lens=Object.values(bs).map(s=>(s[1]-s[0])/60000);const avg=lens.length?Math.round(lens.reduce((a,b)=>a+b,0)/lens.length):0;
+ $('pst').innerHTML=[[d.sess.size,'جلسات'],[avg+' د','متوسط الجلسة'],[d.ips.size,'عناوين IP']].map(s=>`<div class="card"><div class="n" style="font-size:20px">${s[0]}</div><div class="l">${s[1]}</div></div>`).join('');
+ $('tl').innerHTML=d.evs.slice(0,200).map(x=>`<div class="ev ${x.event==='login'?'s':''}"><b>${esc(EVN[x.event]||x.event)}</b><span class="kind">${fmt(x.ts)}</span><small>${esc(x.event==='page'?PG[x.page]||x.page:x.detail||'')}</small>${x.event==='login'?`<small class="ltr">${esc([x.city,x.country].filter(Boolean).join(' '))} ${esc(x.ip||'')}</small>`:''}</div>`).join('');
+ $('panel').classList.add('on')}
+document.addEventListener('click',e=>{const t=e.target.closest('tr.dv');if(t)openDev(t.dataset.d)});
+$('pc').onclick=()=>$('panel').classList.remove('on');$('panel').onclick=e=>{if(e.target===$('panel'))$('panel').classList.remove('on')};
+function tab(x){$('v-main').classList.toggle('on',x==='m');$('v-status').classList.toggle('on',x==='s');$('tb-m').classList.toggle('on',x==='m');$('tb-s').classList.toggle('on',x==='s')}
+$('tb-m').onclick=()=>tab('m');$('tb-s').onclick=()=>tab('s');
+['fk','fu'].forEach(i=>$(i).onchange=feed);$('fs').oninput=feed;$('mine').onchange=render;$('range').onchange=async()=>{await load();render()};
+$('csv').onclick=()=>{const cols=['ts','device_id','team_name','event','page','detail','ip','city','country','device_type','browser','os','session_id','is_mentor'];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\ufeff'+cols.join(',')+'\n'+vis().map(x=>cols.map(c=>q(x[c])).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='ugec-access-log.csv';a.click()};
+$('pdf').onclick=()=>window.print();
+$('lo').onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function start(session){
+ const p=await sb.from('profiles').select('role').eq('user_id',session.user.id).maybeSingle();
+ if(!p.data||p.data.role!=='mentor'){await sb.auth.signOut();$('login').classList.remove('hidden');$('app').classList.add('hidden');$('lerr').textContent='الصفحة دي للمشرف فقط.';return}
+ $('login').classList.add('hidden');$('app').classList.remove('hidden');
+ try{await load();render()}catch(e){alert('تعذر تحميل السجل: '+(e.message||e))}
+ setInterval(async()=>{try{await load();render()}catch{}},60000);
+}
+$('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const r=await sb.auth.signInWithPassword({email:$('le').value.trim(),password:$('lp').value});if(r.error){$('lerr').textContent='الإيميل أو الباسورد غلط.';return}start(r.data.session)};
+(async()=>{const s=await sb.auth.getSession();if(s.data&&s.data.session)start(s.data.session);else $('login').classList.remove('hidden')})();
+})();
+</script></body></html>
