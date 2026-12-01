@@ -26,6 +26,10 @@ input,select{background:var(--p);color:var(--ink);border:1px solid var(--line);b
 .kind{font-size:11px;padding:1px 8px;border-radius:99px;background:#1f2d49;color:#9fb0d0;margin-inline-start:6px}
 .login{max-width:380px;margin:12vh auto}.login input{width:100%;margin-bottom:10px}
 tr.dv{cursor:pointer}tr.dv:hover td{background:#0f2744}.ltr{direction:ltr;text-align:right}
+#tl:before{display:none}#tl{padding-right:0}details.uni{background:var(--p);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}details.uni>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}details.uni>summary::-webkit-details-marker{display:none}details.uni>summary:before{content:"◀";color:var(--mut);font-size:11px;margin-inline-end:8px}details.uni[open]>summary:before{content:"▼"}details.uni[open]>summary{border-bottom:1px solid var(--line)}
+.un{font-size:16px;font-weight:800}.um{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.um b{color:var(--ink)}
+.pp{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer;font-size:13px;flex-wrap:wrap}.pp:first-child{border-top:0}.pp:hover{background:#0f2744}.pp .pn{font-weight:700;min-width:70px}.pp .px{flex:1;min-width:150px;color:var(--mut)}.pp .pi{direction:ltr}
+.ses{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ses .sh{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;flex-wrap:wrap}
 @media(max-width:800px){.g5{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}body{padding:14px}}
 @media print{body{background:#fff;color:#000}.card,.big{background:#fff;border-color:#ccc}.btn,.tabs,#panel{display:none!important}.l,.sub,th{color:#444}}
 </style></head><body>
@@ -38,8 +42,8 @@ tr.dv{cursor:pointer}tr.dv:hover td{background:#0f2744}.ltr{direction:ltr;text-a
 <label class="sub"><input type="checkbox" id="mine"> أظهر أجهزتي (المشرف)</label></div>
 <div class="view on" id="v-main"><div class="grid g5" id="stats"></div>
 <div class="grid g2"><div class="card"><h2>عمليات الدخول يومياً</h2><div class="bars" id="bars"></div></div><div class="card"><h2>حسب الجامعة</h2><div id="byteam"></div></div></div>
-<div class="card"><h2>الأجهزة</h2><div style="overflow-x:auto"><table style="min-width:700px"><thead><tr><th>الجهاز</th><th>النوع / المتصفح / النظام</th><th>الجامعة</th><th>IP</th><th>المدينة (تقريبية)</th><th>أول ظهور</th><th>آخر نشاط</th><th>جلسات</th></tr></thead><tbody id="devs"></tbody></table></div>
-<p class="sub" style="margin-top:10px">اضغط على أي جهاز لفتح سجل نشاطه. "الجهاز" معرّف عشوائي في المتصفح: متصفح جديد أو مسح بيانات = جهاز جديد. المدينة من الـ IP تقريبية. مفيش أسماء أشخاص.</p></div>
+<div class="card"><div class="top"><h2 style="margin:0">الجامعات والأشخاص</h2><span><button class="btn" id="oa">فتح الكل</button> <button class="btn" id="ca">طي الكل</button></span></div><div id="unis" style="margin-top:12px"></div>
+<p class="sub" style="margin-top:10px">كل جامعة فيها قايمة الأشخاص اللي دخلوا (شخص = جهاز/متصفح، والأجهزة اللي مواقعها GPS في حدود 100 متر داخل نفس الجامعة بتتحسب شخص واحد، والجهاز بدون موقع بيفضل لوحده). اضغط على أي شخص لتفاصيل كل جلساته. "الشخص" معرّف عشوائي في المتصفح أو التطبيق: متصفح جديد أو مسح بيانات = شخص جديد. الـ IP والمدينة تقريبيين. مفيش أسماء.</p></div>
 <div class="card" style="margin-top:14px"><h2>سجل النشاط العام</h2><div class="tabs"><select id="fk"><option value="">كل الأحداث</option><option value="login">تسجيل دخول</option><option value="page">فتح صفحة</option><option value="file_open">فتح ملف</option><option value="submit">رفع تسليم</option><option value="episode_play">تشغيل حلقة/فيديو</option><option value="link_click">رابط خارجي</option><option value="task_tick">تعليم تاسك</option></select><select id="fu"><option value="">كل الجامعات</option></select><input id="fs" placeholder="بحث بالجهاز أو التفاصيل…"></div>
 <div style="overflow-x:auto"><table style="min-width:600px"><thead><tr><th>الوقت</th><th>الجهاز</th><th>الجامعة</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody id="feed"></tbody></table></div><p class="sub" id="fmore"></p></div></div>
 <div class="view" id="v-status"><div class="big" id="bigbox"><div class="top"><div><div class="l">حالة مشروع Supabase المجاني</div><div class="n" id="stt">…</div></div><span class="tag" id="stag"></span></div>
@@ -48,7 +52,7 @@ tr.dv{cursor:pointer}tr.dv:hover td{background:#0f2744}.ltr{direction:ltr;text-a
 <div class="card" style="margin-top:14px"><h2>طبقات الحماية</h2><div class="row"><span>1. نبضة يومية من GitHub Actions</span><b id="l1">…</b></div><div class="row"><span>2. نشاط الطلبة الطبيعي على المنصة</span><b id="l2">…</b></div><div class="row"><span>3. إيميل تحذير Supabase قبل الإيقاف بأسبوع (على إيميل حسابك في Supabase)</span><b>تلقائي</b></div><div class="row"><span>4. ترقية Pro (25$ شهرياً) = مفيش إيقاف</span><b>اختياري</b></div>
 <p class="sub" style="margin-top:10px">لو المشروع اتوقف، الصفحة دي مش هتفتح. ادخل على supabase.com واضغط Resume project (البيانات محفوظة سنة). لو النبضة فشلت يجيلك إيميل من GitHub.</p></div></div>
 </div>
-<div id="panel"><div class="in"><div class="top"><div><h1 id="pt"></h1><div class="sub" id="ps"></div></div><button class="btn" id="pc">إغلاق ✕</button></div><div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin:12px 0" id="pst"></div><h2>الخط الزمني</h2><div class="tl" id="tl"></div></div></div>
+<div id="panel"><div class="in"><div class="top"><div><h1 id="pt"></h1><div class="sub" id="ps"></div></div><button class="btn" id="pc">إغلاق ✕</button></div><div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin:12px 0" id="pst"></div><h2>الجلسات</h2><div class="tl" id="tl"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
 <script>
 (function(){'use strict';
@@ -73,6 +77,16 @@ const vis=()=>LOG.filter(x=>$('mine').checked||!x.is_mentor);
 function devices(rows){const m=new Map();
  for(const x of rows){const k=x.device_id||'?';let d=m.get(k);if(!d){d={id:k,last:x,first:x,sess:new Set(),n:0,evs:[],ips:new Set()};m.set(k,d)}d.n++;d.evs.push(x);if(x.session_id)d.sess.add(x.session_id);if(x.ip)d.ips.add(x.ip);if(x.ts<d.first.ts)d.first=x;if(x.ts>d.last.ts)d.last=x}
  return [...m.values()].sort((a,b)=>b.last.ts.localeCompare(a.last.ts))}
+const R_M=100;window.PM={};
+const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(h))};
+function fixes(d){return d.evs.filter(x=>x.event==='location'&&x.lat!=null&&x.lon!=null).slice(0,20).map(x=>({lat:+x.lat,lon:+x.lon}))}
+function persons(devs){const p=devs.map((_,i)=>i),f=devs.map(fixes);const g=i=>p[i]===i?i:(p[i]=g(p[i]));
+ for(let i=0;i<devs.length;i++)for(let j=i+1;j<devs.length;j++){if(g(i)===g(j)||!f[i].length||!f[j].length)continue;if(f[i].some(a=>f[j].some(b=>hav(a,b)<=R_M)))p[g(j)]=g(i)}
+ const m=new Map();devs.forEach((d,i)=>{const k=g(i);(m.get(k)||m.set(k,[]).get(k)).push(d)});
+ return [...m.values()].map(a=>{if(a.length===1){a[0].nd=1;a[0].devs=a;return a[0]}
+  const o={id:a[0].id,devs:a,nd:a.length,evs:[],sess:new Set(),ips:new Set(),n:0,first:a[0].first,last:a[0].last};
+  a.forEach(d=>{o.evs.push(...d.evs);d.sess.forEach(x=>o.sess.add(x));d.ips.forEach(x=>o.ips.add(x));o.n+=d.n;if(d.first.ts<o.first.ts)o.first=d.first;if(d.last.ts>o.last.ts)o.last=d.last});
+  o.evs.sort((x,y)=>y.ts.localeCompare(x.ts));return o}).sort((x,y)=>y.last.ts.localeCompare(x.last.ts))}
 function render(){
  const rows=vis(),devs=devices(rows),now=Date.now();
  const logins=rows.filter(x=>x.event==='login').length,cities=new Set(rows.map(x=>x.city).filter(Boolean)),teams=new Set(rows.map(x=>x.team_name).filter(Boolean));
@@ -83,7 +97,13 @@ function render(){
  const mx=Math.max(1,...days.map(d=>d[2]));$('bars').innerHTML=days.map(d=>`<div style="height:${Math.max(2,100*d[2]/mx)}%" title="${d[2]}"><span>${d[1]}</span></div>`).join('');
  const bt={};devs.forEach(d=>{const t=d.last.team_name||'—';(bt[t]=bt[t]||{n:0,l:0}).n++;});rows.filter(x=>x.event==='login').forEach(x=>{const t=x.team_name||'—';(bt[t]=bt[t]||{n:0,l:0}).l++});
  $('byteam').innerHTML=Object.keys(bt).length?Object.entries(bt).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${v.l} دخول • ${v.n} جهاز</b></div>`).join(''):'<div class="sub">لسه مفيش بيانات.</div>';
- $('devs').innerHTML=devs.length?devs.map(d=>{const l=d.last;return `<tr class="dv" data-d="${esc(d.id)}"><td>${esc(d.id)} ${now-new Date(l.ts)<9e5?'<span class="chip live">متصل</span>':''}</td><td>${esc(({mobile:'موبايل',desktop:'كمبيوتر',tablet:'تابلت'})[l.device_type]||'')} • ${esc(l.browser||'')} • ${esc(l.os||'')}</td><td>${esc(l.team_name||'—')}${l.site==='old'?' <span class="chip">المنصة القديمة</span>':''}</td><td class="ltr">${esc(l.ip||'')}</td><td>${esc(l.city||'—')} ${esc(l.country||'')}${mapA(gpsOf(d.evs))}</td><td>${fmt(d.first.ts)}</td><td>${ago(now-new Date(l.ts))}</td><td>${d.sess.size}</td></tr>`}).join(''):'<tr><td colspan="8" class="sub">لسه مفيش نشاط مسجّل. أول دخول هيظهر هنا.</td></tr>';
+ const byU=new Map();devs.forEach(d=>{const t=d.last.team_name||'غير معروف';let u=byU.get(t);if(!u){u={t,devs:[],last:d.last.ts,logins:0};byU.set(t,u)}u.devs.push(d);if(d.last.ts>u.last)u.last=d.last.ts});
+ byU.forEach(u=>{u.devs=persons(u.devs);u.devs.forEach(d=>window.PM[d.id]=d)});
+ rows.filter(x=>x.event==='login').forEach(x=>{const u=byU.get(x.team_name||'غير معروف');if(u)u.logins++});
+ const open=new Set([...document.querySelectorAll('details.uni[open]')].map(e=>e.dataset.u)),first=!window.__rendered;window.__rendered=1;
+ const DT={mobile:'موبايل',desktop:'كمبيوتر',tablet:'تابلت'};
+ $('unis').innerHTML=byU.size?[...byU.values()].sort((a,b)=>b.last.localeCompare(a.last)).map(u=>{const on=u.devs.filter(d=>now-new Date(d.last.ts)<9e5).length;
+  return `<details class="uni" data-u="${esc(u.t)}" ${first||open.has(u.t)?'open':''}><summary><span class="un">${esc(u.t)}</span><span class="um"><span><b>${u.devs.length}</b> شخص</span><span><b>${u.logins}</b> دخول</span>${on?`<span class="live"><b>${on}</b> متصل</span>`:''}<span>آخر نشاط: <b>${ago(now-new Date(u.last))}</b></span></span></summary>`+u.devs.map((d,i)=>{const l=d.last,ip=[...d.ips];return `<div class="pp" data-d="${esc(d.id)}"><span class="pn">شخص ${u.devs.length-i}</span><span class="px">${esc(DT[l.device_type]||'')} • ${esc(l.browser||'')} • ${esc(l.os||'')}${d.nd>1?` <span class="chip">${d.nd} أجهزة</span>`:''}${l.site==='old'?' <span class="chip">المنصة القديمة</span>':''}</span><span class="pi">${esc(ip[0]||'')}${ip.length>1?' +'+(ip.length-1):''}</span><span>${esc(l.city||'—')}${mapA(gpsOf(d.evs))}</span><span class="sub">${d.sess.size} جلسة</span><span class="sub">${ago(now-new Date(l.ts))}</span>${now-new Date(l.ts)<9e5?'<span class="chip live">متصل</span>':''}</div>`}).join('')+`</details>`}).join(''):'<div class="sub">لسه مفيش نشاط مسجّل. أول دخول هيظهر هنا.</div>';
  const sel=$('fu'),cur=sel.value;sel.innerHTML='<option value="">كل الجامعات</option>'+[...teams].map(t=>`<option ${t===cur?'selected':''}>${esc(t)}</option>`).join('');
  feed();updStatus();
 }
@@ -102,14 +122,19 @@ function updStatus(){
  const hd=hb?(Date.now()-hb)/864e5:99;$('l1').textContent=hd<2?'شغالة ✓':hb?'متأخرة ⚠ راجع GitHub Actions':'لسه ما اشتغلتش';$('l1').className=hd<2?'ok':'wa';
  const ld=lastLog?(Date.now()-lastLog)/864e5:99;$('l2').textContent=ld<3?'شغال ✓':'قليل';$('l2').className=ld<3?'ok':'wa';
 }
-function openDev(id){const d=devices(vis()).find(x=>x.id===id);if(!d)return;const l=d.last;
- $('pt').textContent=d.id;$('ps').textContent=[l.device_type,l.browser,l.os,l.team_name].filter(Boolean).join(' • ');
+const DT2={mobile:'موبايل',desktop:'كمبيوتر',tablet:'تابلت'};
+function openDev(id){const d=window.PM[id];if(!d)return;const l=d.last;
+ $('pt').textContent=d.id;$('ps').textContent=[l.team_name,d.nd>1?d.nd+' أجهزة في نفس المكان (≤100م)':[l.device_type,l.browser,l.os].filter(Boolean).join(' • ')].filter(Boolean).join(' • ');
  const bs={};d.evs.forEach(x=>{const s=bs[x.session_id]=bs[x.session_id]||[1e18,0];const t=new Date(x.ts).getTime();s[0]=Math.min(s[0],t);s[1]=Math.max(s[1],t)});
  const lens=Object.values(bs).map(s=>(s[1]-s[0])/60000);const avg=lens.length?Math.round(lens.reduce((a,b)=>a+b,0)/lens.length):0;
- $('pst').innerHTML=[[d.sess.size,'جلسات'],[avg+' د','متوسط الجلسة'],[d.ips.size,'عناوين IP']].map(s=>`<div class="card"><div class="n" style="font-size:20px">${s[0]}</div><div class="l">${s[1]}</div></div>`).join('');
- $('tl').innerHTML=d.evs.slice(0,200).map(x=>`<div class="ev ${x.event==='login'?'s':''}"><b>${esc(EVN[x.event]||x.event)}</b><span class="kind">${fmt(x.ts)}</span><small>${esc(x.event==='page'?PG[x.page]||x.page:x.detail||'')}${x.event==='location'?mapA(x)+' ±'+Math.round(x.accuracy_m||0)+'م':''}</small>${x.event==='login'?`<small class="ltr">${esc([x.city,x.country].filter(Boolean).join(' '))} ${esc(x.ip||'')}</small>`:''}</div>`).join('');
+ $('pst').innerHTML=[[d.sess.size,'جلسات'],[avg+' د','متوسط الجلسة'],[d.nd>1?d.nd:d.ips.size,d.nd>1?'أجهزة':'عناوين IP']].map(s=>`<div class="card"><div class="n" style="font-size:20px">${s[0]}</div><div class="l">${s[1]}</div></div>`).join('');
+ const ev=x=>`<div class="ev ${x.event==='login'?'s':''}"><b>${esc(EVN[x.event]||x.event)}</b><span class="kind">${fmt(x.ts)}</span><small>${esc(x.event==='page'?PG[x.page]||x.page:x.detail||'')}${x.event==='location'?mapA(x)+' ±'+Math.round(x.accuracy_m||0)+'م':''}</small>${x.event==='login'?`<small class="ltr">${esc([x.city,x.country].filter(Boolean).join(' '))} ${esc(x.ip||'')}</small>`:''}</div>`;
+ const gs=new Map();d.evs.forEach(x=>{const k=x.session_id||'—';(gs.get(k)||gs.set(k,[]).get(k)).push(x)});
+ const sl=[...gs.values()].map(a=>a.sort((p,q)=>p.ts.localeCompare(q.ts))).sort((p,q)=>q[0].ts.localeCompare(p[0].ts));
+ $('tl').innerHTML=sl.slice(0,50).map((a,i)=>{const mins=Math.max(1,Math.round((new Date(a[a.length-1].ts)-new Date(a[0].ts))/60000));const ips=[...new Set(a.map(x=>x.ip).filter(Boolean))].join(' ');const x0=a[0],dl=d.nd>1?` • ${esc([DT2[x0.device_type]||'',x0.browser,x0.os].filter(Boolean).join(' '))} (${esc(x0.device_id)})`:'';return `<div class="ses"><div class="sh"><span>جلسة ${sl.length-i} • ${fmt(a[0].ts)}${dl}</span><span class="sub">${mins} د • ${a.length} حدث</span></div>${ips?`<div class="sub ltr">${esc(ips)}</div>`:''}<div class="tl">${a.slice().reverse().slice(0,100).map(ev).join('')}</div></div>`}).join('');
  $('panel').classList.add('on')}
-document.addEventListener('click',e=>{if(e.target.closest('a'))return;const t=e.target.closest('tr.dv');if(t)openDev(t.dataset.d)});
+document.addEventListener('click',e=>{if(e.target.closest('a'))return;const t=e.target.closest('.pp');if(t)openDev(t.dataset.d)});
+$('oa').onclick=()=>document.querySelectorAll('details.uni').forEach(e=>e.open=true);$('ca').onclick=()=>document.querySelectorAll('details.uni').forEach(e=>e.open=false);
 $('pc').onclick=()=>$('panel').classList.remove('on');$('panel').onclick=e=>{if(e.target===$('panel'))$('panel').classList.remove('on')};
 function tab(x){$('v-main').classList.toggle('on',x==='m');$('v-status').classList.toggle('on',x==='s');$('tb-m').classList.toggle('on',x==='m');$('tb-s').classList.toggle('on',x==='s')}
 $('tb-m').onclick=()=>tab('m');$('tb-s').onclick=()=>tab('s');
