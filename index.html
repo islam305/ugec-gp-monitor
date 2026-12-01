@@ -64,6 +64,8 @@ const EVN={login:'تسجيل دخول',session_resume:'رجوع للمنصة',lo
 const PG={dash:'الرئيسية',road:'خريطة الطريق',tasks:'التاسكات',review:'المراجعة',inputs:'المدخلات',teams:'الفرق',learn:'التعلّم',dashboard:'الرئيسية',sessions:'السيشنات والورش',presentations:'العروض',reviews:'المراجعة والتقييم',series:'السلسلة',report:'التقرير'};
 // عناوين IP مستبعدة من المونيتور بالكامل (ضيف عناوين تانية بنفس الشكل)
 const EXCLUDED_IPS=['154.176.131.240','154.189.4.218'];
+// معرّفات أجهزة مستبعدة (نفس الـ ID اللي بيظهر على شاشة طلب الموقع)
+const EXCLUDED_DEVICES=['ddc01b58169'];
 let LOG=[],HB=null;
 const mapA=x=>x&&x.lat!=null&&x.lon!=null?` <a href="https://www.google.com/maps?q=${Number(x.lat)},${Number(x.lon)}" target="_blank" rel="noopener">📍 خريطة</a>`:'';
 const gpsOf=evs=>evs.find(x=>x.event==='location'&&x.lat!=null);
@@ -72,7 +74,7 @@ const ago=ms=>{const m=Math.floor(ms/60000);return m<2?'دلوقتي':m<60?m+' �
 async function load(){
  const days=+$('range').value;const since=new Date(Date.now()-days*864e5).toISOString();
  let q=sb.from('access_log').select('*').gte('ts',since).order('ts',{ascending:false}).limit(10000);
- const r=await q;if(r.error)throw r.error;const ex=new Set((r.data||[]).filter(x=>EXCLUDED_IPS.includes(x.ip)&&x.session_id).map(x=>x.session_id));LOG=(r.data||[]).filter(x=>!EXCLUDED_IPS.includes(x.ip)&&!(x.session_id&&ex.has(x.session_id)));
+ const r=await q;if(r.error)throw r.error;const ex=new Set((r.data||[]).filter(x=>(EXCLUDED_IPS.includes(x.ip)||EXCLUDED_DEVICES.includes(x.device_id))&&x.session_id).map(x=>x.session_id));LOG=(r.data||[]).filter(x=>!EXCLUDED_IPS.includes(x.ip)&&!EXCLUDED_DEVICES.includes(x.device_id)&&!(x.session_id&&ex.has(x.session_id)));
  const h=await sb.from('heartbeat').select('*').maybeSingle();HB=h.data||null;
 }
 const vis=()=>LOG.filter(x=>$('mine').checked||!x.is_mentor);
