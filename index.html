@@ -43,7 +43,7 @@ tr.dv{cursor:pointer}tr.dv:hover td{background:#0f2744}.ltr{direction:ltr;text-a
 <div class="view on" id="v-main"><div class="grid g5" id="stats"></div>
 <div class="grid g2"><div class="card"><h2>عمليات الدخول يومياً</h2><div class="bars" id="bars"></div></div><div class="card"><h2>حسب الجامعة</h2><div id="byteam"></div></div></div>
 <div class="card"><div class="top"><h2 style="margin:0">الجامعات والأشخاص</h2><span><button class="btn" id="oa">فتح الكل</button> <button class="btn" id="ca">طي الكل</button></span></div><div id="unis" style="margin-top:12px"></div>
-<p class="sub" style="margin-top:10px">كل جامعة فيها قايمة الأشخاص اللي دخلوا (شخص = جهاز/متصفح، والأجهزة اللي مواقعها GPS في حدود 100 متر داخل نفس الجامعة بتتحسب شخص واحد، والجهاز بدون موقع بيفضل لوحده). اضغط على أي شخص لتفاصيل كل جلساته. "الشخص" معرّف عشوائي في المتصفح أو التطبيق: متصفح جديد أو مسح بيانات = شخص جديد. الـ IP والمدينة تقريبيين. مفيش أسماء.</p></div>
+<p class="sub" style="margin-top:10px">كل جامعة فيها قايمة الأشخاص اللي دخلوا (شخص = جهاز/متصفح، والأجهزة داخل نفس الجامعة اللي ليها نفس الـ IP أو مواقعها GPS في حدود 100 متر بتتحسب شخص واحد). اضغط على أي شخص لتفاصيل كل جلساته. "الشخص" معرّف عشوائي في المتصفح أو التطبيق: متصفح جديد أو مسح بيانات = شخص جديد. الـ IP والمدينة تقريبيين. مفيش أسماء.</p></div>
 <div class="card" style="margin-top:14px"><h2>سجل النشاط العام</h2><div class="tabs"><select id="fk"><option value="">كل الأحداث</option><option value="login">تسجيل دخول</option><option value="page">فتح صفحة</option><option value="file_open">فتح ملف</option><option value="submit">رفع تسليم</option><option value="episode_play">تشغيل حلقة/فيديو</option><option value="link_click">رابط خارجي</option><option value="task_tick">تعليم تاسك</option></select><select id="fu"><option value="">كل الجامعات</option></select><input id="fs" placeholder="بحث بالجهاز أو التفاصيل…"></div>
 <div style="overflow-x:auto"><table style="min-width:600px"><thead><tr><th>الوقت</th><th>الجهاز</th><th>الجامعة</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody id="feed"></tbody></table></div><p class="sub" id="fmore"></p></div></div>
 <div class="view" id="v-status"><div class="big" id="bigbox"><div class="top"><div><div class="l">حالة مشروع Supabase المجاني</div><div class="n" id="stt">…</div></div><span class="tag" id="stag"></span></div>
@@ -62,6 +62,8 @@ const sb=window.__sb||supabase.createClient(C.url,C.key,{auth:{persistSession:tr
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EVN={login:'تسجيل دخول',session_resume:'رجوع للمنصة',logout:'خروج',page:'فتح صفحة',file_open:'فتح ملف',submit:'رفع تسليم',episode_play:'تشغيل فيديو',link_click:'رابط خارجي',task_tick:'تعليم تاسك',page_open:'فتح الموقع',location:'📍 تحديد الموقع (GPS)',location_denied:'رفض مشاركة الموقع',login_failed:'محاولة دخول فاشلة',click:'ضغطة'};
 const PG={dash:'الرئيسية',road:'خريطة الطريق',tasks:'التاسكات',review:'المراجعة',inputs:'المدخلات',teams:'الفرق',learn:'التعلّم',dashboard:'الرئيسية',sessions:'السيشنات والورش',presentations:'العروض',reviews:'المراجعة والتقييم',series:'السلسلة',report:'التقرير'};
+// عناوين IP مستبعدة من المونيتور بالكامل (ضيف عناوين تانية بنفس الشكل)
+const EXCLUDED_IPS=['154.176.131.240','154.189.4.218'];
 let LOG=[],HB=null;
 const mapA=x=>x&&x.lat!=null&&x.lon!=null?` <a href="https://www.google.com/maps?q=${Number(x.lat)},${Number(x.lon)}" target="_blank" rel="noopener">📍 خريطة</a>`:'';
 const gpsOf=evs=>evs.find(x=>x.event==='location'&&x.lat!=null);
@@ -70,7 +72,7 @@ const ago=ms=>{const m=Math.floor(ms/60000);return m<2?'دلوقتي':m<60?m+' �
 async function load(){
  const days=+$('range').value;const since=new Date(Date.now()-days*864e5).toISOString();
  let q=sb.from('access_log').select('*').gte('ts',since).order('ts',{ascending:false}).limit(10000);
- const r=await q;if(r.error)throw r.error;LOG=r.data||[];
+ const r=await q;if(r.error)throw r.error;const ex=new Set((r.data||[]).filter(x=>EXCLUDED_IPS.includes(x.ip)&&x.session_id).map(x=>x.session_id));LOG=(r.data||[]).filter(x=>!EXCLUDED_IPS.includes(x.ip)&&!(x.session_id&&ex.has(x.session_id)));
  const h=await sb.from('heartbeat').select('*').maybeSingle();HB=h.data||null;
 }
 const vis=()=>LOG.filter(x=>$('mine').checked||!x.is_mentor);
@@ -81,7 +83,7 @@ const R_M=100;window.PM={};
 const hav=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 12742000*Math.asin(Math.sqrt(h))};
 function fixes(d){return d.evs.filter(x=>x.event==='location'&&x.lat!=null&&x.lon!=null).slice(0,20).map(x=>({lat:+x.lat,lon:+x.lon}))}
 function persons(devs){const p=devs.map((_,i)=>i),f=devs.map(fixes);const g=i=>p[i]===i?i:(p[i]=g(p[i]));
- for(let i=0;i<devs.length;i++)for(let j=i+1;j<devs.length;j++){if(g(i)===g(j)||!f[i].length||!f[j].length)continue;if(f[i].some(a=>f[j].some(b=>hav(a,b)<=R_M)))p[g(j)]=g(i)}
+ for(let i=0;i<devs.length;i++)for(let j=i+1;j<devs.length;j++){if(g(i)===g(j))continue;const sameIp=[...devs[i].ips].some(x=>devs[j].ips.has(x));if(sameIp||(f[i].length&&f[j].length&&f[i].some(a=>f[j].some(b=>hav(a,b)<=R_M))))p[g(j)]=g(i)}
  const m=new Map();devs.forEach((d,i)=>{const k=g(i);(m.get(k)||m.set(k,[]).get(k)).push(d)});
  return [...m.values()].map(a=>{if(a.length===1){a[0].nd=1;a[0].devs=a;return a[0]}
   const o={id:a[0].id,devs:a,nd:a.length,evs:[],sess:new Set(),ips:new Set(),n:0,first:a[0].first,last:a[0].last};
@@ -124,7 +126,7 @@ function updStatus(){
 }
 const DT2={mobile:'موبايل',desktop:'كمبيوتر',tablet:'تابلت'};
 function openDev(id){const d=window.PM[id];if(!d)return;const l=d.last;
- $('pt').textContent=d.id;$('ps').textContent=[l.team_name,d.nd>1?d.nd+' أجهزة في نفس المكان (≤100م)':[l.device_type,l.browser,l.os].filter(Boolean).join(' • ')].filter(Boolean).join(' • ');
+ $('pt').textContent=d.id;$('ps').textContent=[l.team_name,d.nd>1?d.nd+' أجهزة في نفس المكان (نفس الـ IP أو ≤100م)':[l.device_type,l.browser,l.os].filter(Boolean).join(' • ')].filter(Boolean).join(' • ');
  const bs={};d.evs.forEach(x=>{const s=bs[x.session_id]=bs[x.session_id]||[1e18,0];const t=new Date(x.ts).getTime();s[0]=Math.min(s[0],t);s[1]=Math.max(s[1],t)});
  const lens=Object.values(bs).map(s=>(s[1]-s[0])/60000);const avg=lens.length?Math.round(lens.reduce((a,b)=>a+b,0)/lens.length):0;
  $('pst').innerHTML=[[d.sess.size,'جلسات'],[avg+' د','متوسط الجلسة'],[d.nd>1?d.nd:d.ips.size,d.nd>1?'أجهزة':'عناوين IP']].map(s=>`<div class="card"><div class="n" style="font-size:20px">${s[0]}</div><div class="l">${s[1]}</div></div>`).join('');
