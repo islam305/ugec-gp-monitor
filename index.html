@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>UGEC Access Monitor</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%230a1220%22/%3E%3Cpath%20d=%22M32%206%2052%2014v16c0%2014-8%2024-20%2028C20%2054%2012%2044%2012%2030V14z%22%20fill=%22%230ea5e9%22/%3E%3Cpath%20d=%22M21%2032l8%208%2015-16%22%20fill=%22none%22%20stroke=%22%230a1220%22%20stroke-width=%226%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a1220;--p:#111b30;--ink:#e8eefb;--mut:#8b9ab8;--line:#1f2d49;--acc:#0ea5e9}
@@ -30,6 +32,7 @@ tr.dv{cursor:pointer}tr.dv:hover td{background:#0f2744}.ltr{direction:ltr;text-a
 .un{font-size:16px;font-weight:800}.um{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.um b{color:var(--ink)}
 .pp{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer;font-size:13px;flex-wrap:wrap}.pp:first-child{border-top:0}.pp:hover{background:#0f2744}.pp .pn{font-weight:700;min-width:70px}.pp .px{flex:1;min-width:150px;color:var(--mut)}.pp .pi{direction:ltr}
 .ses{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ses .sh{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;flex-wrap:wrap}
+details.uni#feedBox[open]+#feedMini{display:none}
 @media(max-width:800px){.g5{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}body{padding:14px}}
 @media print{body{background:#fff;color:#000}.card,.big{background:#fff;border-color:#ccc}.btn,.tabs,#panel{display:none!important}.l,.sub,th{color:#444}}
 </style></head><body>
@@ -44,8 +47,8 @@ tr.dv{cursor:pointer}tr.dv:hover td{background:#0f2744}.ltr{direction:ltr;text-a
 <div class="grid g2"><div class="card"><h2>عمليات الدخول يومياً</h2><div class="bars" id="bars"></div></div><div class="card"><h2>حسب الجامعة</h2><div id="byteam"></div></div></div>
 <div class="card"><div class="top"><h2 style="margin:0">الجامعات والأشخاص</h2><span><button class="btn" id="oa">فتح الكل</button> <button class="btn" id="ca">طي الكل</button></span></div><div id="unis" style="margin-top:12px"></div>
 <p class="sub" style="margin-top:10px">كل جامعة فيها قايمة الأشخاص اللي دخلوا (شخص = جهاز/متصفح، والأجهزة داخل نفس الجامعة اللي ليها نفس الـ IP أو مواقعها GPS في حدود 100 متر بتتحسب شخص واحد). اضغط على أي شخص لتفاصيل كل جلساته. "الشخص" معرّف عشوائي في المتصفح أو التطبيق: متصفح جديد أو مسح بيانات = شخص جديد. الـ IP والمدينة تقريبيين. مفيش أسماء.</p></div>
-<div class="card" style="margin-top:14px"><h2>سجل النشاط العام</h2><div class="tabs"><select id="fk"><option value="">كل الأحداث</option><option value="login">تسجيل دخول</option><option value="page">فتح صفحة</option><option value="file_open">فتح ملف</option><option value="submit">رفع تسليم</option><option value="episode_play">تشغيل حلقة/فيديو</option><option value="link_click">رابط خارجي</option><option value="task_tick">تعليم تاسك</option></select><select id="fu"><option value="">كل الجامعات</option></select><input id="fs" placeholder="بحث بالجهاز أو التفاصيل…"></div>
-<div style="overflow-x:auto"><table style="min-width:600px"><thead><tr><th>الوقت</th><th>الجهاز</th><th>الجامعة</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody id="feed"></tbody></table></div><p class="sub" id="fmore"></p></div></div>
+<details class="uni" id="feedBox" style="margin-top:14px"><summary><span class="un">سجل النشاط العام</span><span class="um" id="fsum"></span></summary><div style="padding:16px"><div class="tabs"><select id="fk"><option value="">كل الأحداث</option><option value="login">تسجيل دخول</option><option value="page">فتح صفحة</option><option value="file_open">فتح ملف</option><option value="submit">رفع تسليم</option><option value="episode_play">تشغيل حلقة/فيديو</option><option value="link_click">رابط خارجي</option><option value="task_tick">تعليم تاسك</option></select><select id="fu"><option value="">كل الجامعات</option></select><input id="fs" placeholder="بحث بالجهاز أو التفاصيل…"></div>
+<div style="overflow-x:auto"><table style="min-width:600px"><thead><tr><th>الوقت</th><th>الجهاز</th><th>الجامعة</th><th>الحدث</th><th>التفاصيل</th></tr></thead><tbody id="feed"></tbody></table></div><p class="sub" id="fmore"></p></div></details><div class="card" id="feedMini" style="margin-top:-4px;padding:6px 16px;border-top:0;border-radius:0 0 14px 14px"></div></div>
 <div class="view" id="v-status"><div class="big" id="bigbox"><div class="top"><div><div class="l">حالة مشروع Supabase المجاني</div><div class="n" id="stt">…</div></div><span class="tag" id="stag"></span></div>
 <div class="grid" style="grid-template-columns:repeat(3,1fr);margin:14px 0 0"><div class="card"><div class="n" id="d1">0</div><div class="l">أيام من آخر نشاط على قاعدة البيانات</div></div><div class="card"><div class="n" id="d2">7</div><div class="l">أيام باقية قبل خطر الإيقاف (حد 7 أيام قلة نشاط)</div></div><div class="card"><div class="n" style="font-size:18px" id="d3">—</div><div class="l">آخر نبضة (keep-alive)</div></div></div>
 <div class="meter"><i id="mt" style="width:0%"></i></div><div class="l">الشريط بيمتلي كل ما قرّبنا من 7 أيام من غير نشاط.</div></div>
@@ -114,6 +117,8 @@ function render(){
 function feed(){const k=$('fk').value,u=$('fu').value,s=$('fs').value.toLowerCase();
  const l=vis().filter(x=>(!k||x.event===k)&&(!u||x.team_name===u)&&(!s||((x.device_id||'')+' '+(x.detail||'')+' '+(x.page||'')).toLowerCase().includes(s)));
  $('feed').innerHTML=l.slice(0,200).map(x=>`<tr><td>${fmt(x.ts)}</td><td>${esc(x.device_id)}</td><td>${esc(x.team_name||'—')}${x.site==='old'?' <span class="chip">قديمة</span>':''}</td><td>${esc(EVN[x.event]||x.event)}</td><td>${esc(x.page&&x.event==='page'?PG[x.page]||x.page:x.detail||'')}${x.event==='location'?mapA(x)+' ±'+Math.round(x.accuracy_m||0)+'م':''}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">لا يوجد.</td></tr>';
+ $('fsum').innerHTML=`<span><b>${l.length}</b> حدث</span>`+(l[0]?`<span>آخر حدث: <b>${ago(Date.now()-new Date(l[0].ts))}</b></span>`:'');
+ $('feedMini').innerHTML=l.slice(0,6).map(x=>`<div class="row"><span>${fmt(x.ts)} • ${esc(x.team_name||'—')}</span><span>${esc(EVN[x.event]||x.event)}</span></div>`).join('')+(l.length>6?'<div class="sub" style="padding:6px 0 4px">اضغط على السهم لعرض كل السجل والفلاتر.</div>':'')||'<div class="sub" style="padding:8px 0">لا يوجد.</div>';
  $('fmore').textContent=l.length>200?`معروض آخر 200 من ${l.length}. استخدم التصدير للكل.`:'';}
 function updStatus(){
  const all=LOG.filter(x=>!x.is_mentor);const lastLog=all.length?new Date(all[0].ts).getTime():0;const hb=HB?new Date(HB.last_ping).getTime():0;
