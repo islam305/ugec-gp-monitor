@@ -65,7 +65,7 @@ const PG={dash:'الرئيسية',road:'خريطة الطريق',tasks:'التا
 // عناوين IP مستبعدة من المونيتور بالكامل (ضيف عناوين تانية بنفس الشكل)
 const EXCLUDED_IPS=['154.176.131.240','154.189.4.218'];
 // معرّفات أجهزة مستبعدة (نفس الـ ID اللي بيظهر على شاشة طلب الموقع)
-const EXCLUDED_DEVICES=['ddc01b58169'];
+const EXCLUDED_DEVICES=['ddc01b58169','d03867f9518','ddc918d966e'];
 let LOG=[],HB=null;
 const mapA=x=>x&&x.lat!=null&&x.lon!=null?` <a href="https://www.google.com/maps?q=${Number(x.lat)},${Number(x.lon)}" target="_blank" rel="noopener">📍 خريطة</a>`:'';
 const gpsOf=evs=>evs.find(x=>x.event==='location'&&x.lat!=null);
