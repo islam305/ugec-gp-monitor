@@ -15,7 +15,7 @@ h1{font-size:22px;font-weight:800}h2{font-size:15px;margin-bottom:10px}.sub{colo
 .bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-bottom:22px}.bars div{flex:1;background:linear-gradient(var(--acc),#0369a1);border-radius:6px 6px 0 0;position:relative;min-height:2px}.bars span{position:absolute;bottom:-20px;inset-inline:0;text-align:center;font-size:10px;color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mut);text-align:right;font-weight:600;padding:8px;border-bottom:1px solid var(--line)}td{padding:10px 8px;border-top:1px solid var(--line)}
 .row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13px;gap:8px}.row:first-of-type{border:0}
-.live,.ok{color:#4ade80}.wa{color:#fbbf24}.bd{color:#f87171}.chip{background:#0c3550;color:#7dd3fc;padding:2px 9px;border-radius:99px;font-size:12px}
+.live,.ok{color:#4ade80}.wa{color:#fbbf24}.bd{color:#f87171}a{color:#7dd3fc}.chip{background:#0c3550;color:#7dd3fc;padding:2px 9px;border-radius:99px;font-size:12px}
 input,select{background:var(--p);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:13px Cairo}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.view{display:none}.view.on{display:block}
 .big{border-radius:16px;padding:20px;border:1px solid #14532d;background:linear-gradient(135deg,#0d2a1a,#111b30)}.big.w{border-color:#78350f;background:linear-gradient(135deg,#3a2c0b,#111b30)}.big.b{border-color:#7f1d1d;background:linear-gradient(135deg,#3d1717,#111b30)}
@@ -56,9 +56,11 @@ const C=window.GP_CONFIG||{};const $=id=>document.getElementById(id);
 if(!C.url||/PASTE_/.test(C.url+C.key)){document.body.innerHTML='<p style="padding:30px">افتح config.js وحط رابط المشروع والمفتاح العام.</p>';return}
 const sb=window.__sb||supabase.createClient(C.url,C.key,{auth:{persistSession:true}});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const EVN={login:'تسجيل دخول',session_resume:'رجوع للمنصة',logout:'خروج',page:'فتح صفحة',file_open:'فتح ملف',submit:'رفع تسليم',episode_play:'تشغيل فيديو',link_click:'رابط خارجي',task_tick:'تعليم تاسك',page_open:'فتح الموقع',login_failed:'محاولة دخول فاشلة',click:'ضغطة'};
+const EVN={login:'تسجيل دخول',session_resume:'رجوع للمنصة',logout:'خروج',page:'فتح صفحة',file_open:'فتح ملف',submit:'رفع تسليم',episode_play:'تشغيل فيديو',link_click:'رابط خارجي',task_tick:'تعليم تاسك',page_open:'فتح الموقع',location:'📍 تحديد الموقع (GPS)',location_denied:'رفض مشاركة الموقع',login_failed:'محاولة دخول فاشلة',click:'ضغطة'};
 const PG={dash:'الرئيسية',road:'خريطة الطريق',tasks:'التاسكات',review:'المراجعة',inputs:'المدخلات',teams:'الفرق',learn:'التعلّم',dashboard:'الرئيسية',sessions:'السيشنات والورش',presentations:'العروض',reviews:'المراجعة والتقييم',series:'السلسلة',report:'التقرير'};
 let LOG=[],HB=null;
+const mapA=x=>x&&x.lat!=null&&x.lon!=null?` <a href="https://www.google.com/maps?q=${Number(x.lat)},${Number(x.lon)}" target="_blank" rel="noopener">📍 خريطة</a>`:'';
+const gpsOf=evs=>evs.find(x=>x.event==='location'&&x.lat!=null);
 const fmt=d=>new Date(d).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 const ago=ms=>{const m=Math.floor(ms/60000);return m<2?'دلوقتي':m<60?m+' د':m<1440?Math.floor(m/60)+' س':Math.floor(m/1440)+' يوم'};
 async function load(){
@@ -81,13 +83,13 @@ function render(){
  const mx=Math.max(1,...days.map(d=>d[2]));$('bars').innerHTML=days.map(d=>`<div style="height:${Math.max(2,100*d[2]/mx)}%" title="${d[2]}"><span>${d[1]}</span></div>`).join('');
  const bt={};devs.forEach(d=>{const t=d.last.team_name||'—';(bt[t]=bt[t]||{n:0,l:0}).n++;});rows.filter(x=>x.event==='login').forEach(x=>{const t=x.team_name||'—';(bt[t]=bt[t]||{n:0,l:0}).l++});
  $('byteam').innerHTML=Object.keys(bt).length?Object.entries(bt).map(([k,v])=>`<div class="row"><span>${esc(k)}</span><b>${v.l} دخول • ${v.n} جهاز</b></div>`).join(''):'<div class="sub">لسه مفيش بيانات.</div>';
- $('devs').innerHTML=devs.length?devs.map(d=>{const l=d.last;return `<tr class="dv" data-d="${esc(d.id)}"><td>${esc(d.id)} ${now-new Date(l.ts)<9e5?'<span class="chip live">متصل</span>':''}</td><td>${esc(({mobile:'موبايل',desktop:'كمبيوتر',tablet:'تابلت'})[l.device_type]||'')} • ${esc(l.browser||'')} • ${esc(l.os||'')}</td><td>${esc(l.team_name||'—')}${l.site==='old'?' <span class="chip">المنصة القديمة</span>':''}</td><td class="ltr">${esc(l.ip||'')}</td><td>${esc(l.city||'—')} ${esc(l.country||'')}</td><td>${fmt(d.first.ts)}</td><td>${ago(now-new Date(l.ts))}</td><td>${d.sess.size}</td></tr>`}).join(''):'<tr><td colspan="8" class="sub">لسه مفيش نشاط مسجّل. أول دخول هيظهر هنا.</td></tr>';
+ $('devs').innerHTML=devs.length?devs.map(d=>{const l=d.last;return `<tr class="dv" data-d="${esc(d.id)}"><td>${esc(d.id)} ${now-new Date(l.ts)<9e5?'<span class="chip live">متصل</span>':''}</td><td>${esc(({mobile:'موبايل',desktop:'كمبيوتر',tablet:'تابلت'})[l.device_type]||'')} • ${esc(l.browser||'')} • ${esc(l.os||'')}</td><td>${esc(l.team_name||'—')}${l.site==='old'?' <span class="chip">المنصة القديمة</span>':''}</td><td class="ltr">${esc(l.ip||'')}</td><td>${esc(l.city||'—')} ${esc(l.country||'')}${mapA(gpsOf(d.evs))}</td><td>${fmt(d.first.ts)}</td><td>${ago(now-new Date(l.ts))}</td><td>${d.sess.size}</td></tr>`}).join(''):'<tr><td colspan="8" class="sub">لسه مفيش نشاط مسجّل. أول دخول هيظهر هنا.</td></tr>';
  const sel=$('fu'),cur=sel.value;sel.innerHTML='<option value="">كل الجامعات</option>'+[...teams].map(t=>`<option ${t===cur?'selected':''}>${esc(t)}</option>`).join('');
  feed();updStatus();
 }
 function feed(){const k=$('fk').value,u=$('fu').value,s=$('fs').value.toLowerCase();
  const l=vis().filter(x=>(!k||x.event===k)&&(!u||x.team_name===u)&&(!s||((x.device_id||'')+' '+(x.detail||'')+' '+(x.page||'')).toLowerCase().includes(s)));
- $('feed').innerHTML=l.slice(0,200).map(x=>`<tr><td>${fmt(x.ts)}</td><td>${esc(x.device_id)}</td><td>${esc(x.team_name||'—')}${x.site==='old'?' <span class="chip">قديمة</span>':''}</td><td>${esc(EVN[x.event]||x.event)}</td><td>${esc(x.page&&x.event==='page'?PG[x.page]||x.page:x.detail||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">لا يوجد.</td></tr>';
+ $('feed').innerHTML=l.slice(0,200).map(x=>`<tr><td>${fmt(x.ts)}</td><td>${esc(x.device_id)}</td><td>${esc(x.team_name||'—')}${x.site==='old'?' <span class="chip">قديمة</span>':''}</td><td>${esc(EVN[x.event]||x.event)}</td><td>${esc(x.page&&x.event==='page'?PG[x.page]||x.page:x.detail||'')}${x.event==='location'?mapA(x)+' ±'+Math.round(x.accuracy_m||0)+'م':''}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">لا يوجد.</td></tr>';
  $('fmore').textContent=l.length>200?`معروض آخر 200 من ${l.length}. استخدم التصدير للكل.`:'';}
 function updStatus(){
  const all=LOG.filter(x=>!x.is_mentor);const lastLog=all.length?new Date(all[0].ts).getTime():0;const hb=HB?new Date(HB.last_ping).getTime():0;
@@ -105,14 +107,14 @@ function openDev(id){const d=devices(vis()).find(x=>x.id===id);if(!d)return;cons
  const bs={};d.evs.forEach(x=>{const s=bs[x.session_id]=bs[x.session_id]||[1e18,0];const t=new Date(x.ts).getTime();s[0]=Math.min(s[0],t);s[1]=Math.max(s[1],t)});
  const lens=Object.values(bs).map(s=>(s[1]-s[0])/60000);const avg=lens.length?Math.round(lens.reduce((a,b)=>a+b,0)/lens.length):0;
  $('pst').innerHTML=[[d.sess.size,'جلسات'],[avg+' د','متوسط الجلسة'],[d.ips.size,'عناوين IP']].map(s=>`<div class="card"><div class="n" style="font-size:20px">${s[0]}</div><div class="l">${s[1]}</div></div>`).join('');
- $('tl').innerHTML=d.evs.slice(0,200).map(x=>`<div class="ev ${x.event==='login'?'s':''}"><b>${esc(EVN[x.event]||x.event)}</b><span class="kind">${fmt(x.ts)}</span><small>${esc(x.event==='page'?PG[x.page]||x.page:x.detail||'')}</small>${x.event==='login'?`<small class="ltr">${esc([x.city,x.country].filter(Boolean).join(' '))} ${esc(x.ip||'')}</small>`:''}</div>`).join('');
+ $('tl').innerHTML=d.evs.slice(0,200).map(x=>`<div class="ev ${x.event==='login'?'s':''}"><b>${esc(EVN[x.event]||x.event)}</b><span class="kind">${fmt(x.ts)}</span><small>${esc(x.event==='page'?PG[x.page]||x.page:x.detail||'')}${x.event==='location'?mapA(x)+' ±'+Math.round(x.accuracy_m||0)+'م':''}</small>${x.event==='login'?`<small class="ltr">${esc([x.city,x.country].filter(Boolean).join(' '))} ${esc(x.ip||'')}</small>`:''}</div>`).join('');
  $('panel').classList.add('on')}
-document.addEventListener('click',e=>{const t=e.target.closest('tr.dv');if(t)openDev(t.dataset.d)});
+document.addEventListener('click',e=>{if(e.target.closest('a'))return;const t=e.target.closest('tr.dv');if(t)openDev(t.dataset.d)});
 $('pc').onclick=()=>$('panel').classList.remove('on');$('panel').onclick=e=>{if(e.target===$('panel'))$('panel').classList.remove('on')};
 function tab(x){$('v-main').classList.toggle('on',x==='m');$('v-status').classList.toggle('on',x==='s');$('tb-m').classList.toggle('on',x==='m');$('tb-s').classList.toggle('on',x==='s')}
 $('tb-m').onclick=()=>tab('m');$('tb-s').onclick=()=>tab('s');
 ['fk','fu'].forEach(i=>$(i).onchange=feed);$('fs').oninput=feed;$('mine').onchange=render;$('range').onchange=async()=>{await load();render()};
-$('csv').onclick=()=>{const cols=['ts','site','device_id','team_name','account_email','event','page','detail','ip','city','country','device_type','browser','os','session_id','is_mentor'];
+$('csv').onclick=()=>{const cols=['ts','site','device_id','team_name','account_email','event','page','detail','ip','city','country','device_type','browser','os','lat','lon','accuracy_m','session_id','is_mentor'];
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv='\ufeff'+cols.join(',')+'\n'+vis().map(x=>cols.map(c=>q(x[c])).join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='ugec-access-log.csv';a.click()};
 $('pdf').onclick=()=>window.print();
